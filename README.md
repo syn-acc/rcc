@@ -48,6 +48,10 @@ A successful plan returns the normalized parameters and the command the broker w
 ./rcc result RUN_ID
 ```
 
+Callers with an in-memory object can use `--params -` and pipe one UTF-8 JSON
+object on standard input. The same 16 KiB parameter limit and object validation
+apply as for a regular file.
+
 Replace `RUN_ID` with `stride.id` from the submission. `result` reports the current state and, on completion, the outcome. If the connection drops during submission, check `./rcc status` before trying again. The broker may already have started the run.
 
 ## Connect your own PCs

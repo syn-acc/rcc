@@ -111,3 +111,22 @@ print(json.dumps({"ok": True, **body}))
             thread.join(5)
             self.assertEqual(requests, [{"protocol": 1, "action": "status"},
                                         {"protocol": 1, "action": "run", "params": {"seed": 7}}])
+
+    def test_params_stdin_reaches_existing_local_driver(self):
+        driver = self.root / "stdin-driver"
+        calls = self.root / "stdin-calls.json"
+        driver.write_text('''#!/usr/bin/env python3
+import json, pathlib, sys
+request = json.load(sys.stdin)
+pathlib.Path(request["config"]["log"]).write_text(json.dumps(request))
+print(json.dumps({"ok": True, "dry": request["action"] == "plan",
+                  "stride": {"id": "stdin"}}))
+''')
+        os.chmod(driver, 0o755)
+        self.config.write_text(json.dumps({"providers": {"local": {
+            "driver": str(driver), "config": {"log": str(calls)}}}}))
+        proc = subprocess.run([str(RCC), "--config", str(self.config), "plan",
+                               "--provider", "local", "--params", "-"],
+                              input='{"seed": 9}', capture_output=True, text=True, timeout=10)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(calls.read_text())["params"], {"seed": 9})

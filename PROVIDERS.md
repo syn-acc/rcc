@@ -111,6 +111,9 @@ Kaggle, RunPod and Hugging Face accept a `token_env` setting if you use a differ
 
 A custom driver is an executable, in any language, selected by absolute path in the profile’s `driver` field. RCC invokes it once per command. It sends one UTF-8 JSON object over stdin and reads one reply from stdout. The operator supplies `config`. The caller supplies `params`, an optional `why`, or the native `id`. The executable runs as the user invoking RCC.
 
+`plan` and `run` also accept `--params -` for a JSON object on standard input,
+with the same 16 KiB bound and validation as file input.
+
 ```json
 {"protocol":1,"action":"plan","config":{},"params":{"seed":7}}
 ```

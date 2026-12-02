@@ -38,7 +38,7 @@ def arguments():
                           ("run", "submit one experiment")):
         sub = actions.add_parser(name, parents=[connection], help=summary)
         sub.add_argument("--provider", required=True, help="provider listed by status, e.g. colab")
-        sub.add_argument("--params", required=True, metavar="FILE", help="UTF-8 JSON object")
+        sub.add_argument("--params", required=True, metavar="FILE|-", help="UTF-8 JSON object (use - for stdin)")
         if name == "run":
             sub.add_argument("--why", metavar="TEXT", help="reason for this experiment (up to 300 characters)")
     result = actions.add_parser("result", parents=[connection], help="look up one run")
@@ -48,6 +48,16 @@ def arguments():
 
 
 def read_params(path):
+    def decode(raw):
+        params = json.loads(raw.decode("utf-8"))
+        if not isinstance(params, dict):
+            raise ValueError("--params must contain a JSON object")
+        return params
+    if path == "-":
+        raw = sys.stdin.buffer.read(REQUEST_LIMIT + 1)
+        if len(raw) > REQUEST_LIMIT:
+            raise ValueError("standard input parameters exceed 16 KiB")
+        return decode(raw)
     # Nonblocking open also lets us reject a named pipe with no writer.
     fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as source:
@@ -56,10 +66,7 @@ def read_params(path):
         raw = source.read(REQUEST_LIMIT + 1)
     if len(raw) > REQUEST_LIMIT:
         raise ValueError("parameter file exceeds 16 KiB")
-    params = json.loads(raw.decode("utf-8"))
-    if not isinstance(params, dict):
-        raise ValueError("--params must contain a JSON object")
-    return params
+    return decode(raw)
 
 
 class UnknownRunOutcome(ValueError):
