@@ -37,7 +37,7 @@ def arguments():
     for name, summary in (("plan", "ask the broker to check an experiment without starting it"),
                           ("run", "submit one experiment")):
         sub = actions.add_parser(name, parents=[connection], help=summary)
-        sub.add_argument("--provider", required=True, help="provider listed by status, e.g. colab")
+        sub.add_argument("--provider", required=True, help="provider listed by providers or status, e.g. colab")
         sub.add_argument("--params", required=True, metavar="FILE|-", help="UTF-8 JSON object (use - for stdin)")
         if name == "run":
             sub.add_argument("--why", metavar="TEXT", help="reason for this experiment (up to 300 characters)")
